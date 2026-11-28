@@ -7,7 +7,7 @@ from flask import current_app
 from .. import db
 from ..respon import GalatAplikasi
 from . import ai_klien, biaya, investasi, lokasi, lokasi_rinci, penilaian_nilai, penjelasan
-from .konstanta import ALASAN_PRIORITAS, AREA_FOTO, PENALTI_TINGKAT, tentukan_prioritas
+from .konstanta import ALASAN_PRIORITAS, AREA_FOTO, BAGIAN_SURVEI, PENALTI_TINGKAT, tentukan_prioritas
 
 KOLOM_JSON_LOKASI = ("data_mentah", "hasil")
 MAKS_FOTO_PER_PROPERTI = 40
@@ -95,6 +95,14 @@ def kelengkapan_survei(foto):
         "persen": round(len(terisi) / len(wajib) * 100) if wajib else 100,
         "belum": [a["label"] for a in wajib if not per_area.get(a["kode"])],
         "per_area": per_area,
+        "per_bagian": {
+            b["kode"]: {
+                "wajib": sum(1 for a in wajib if a["bagian"] == b["kode"]),
+                "terisi": sum(1 for a in terisi if a["bagian"] == b["kode"]),
+                "foto": sum(per_area.get(a["kode"], 0) for a in AREA_FOTO if a["bagian"] == b["kode"]),
+            }
+            for b in BAGIAN_SURVEI
+        },
     }
 
 

@@ -417,7 +417,9 @@ def _kunci_mask_dari_kelas(kelas_bd3: str) -> str:
 # Perkiraan luas bidang yang tertangkap satu foto per area survei (m²). Dipakai untuk mengubah rasio piksel
 # menjadi meter persegi, sehingga foto close-up dinding bawah tidak dihitung seluas foto fasad.
 LUAS_BIDANG_FOTO = {"fasad": 20.0, "dinding_bawah": 3.0, "sudut_bukaan": 4.0, "plafon_basah": 6.0,
-                    "kamar_mandi": 6.0, "lantai": 6.0, "atap_talang": 12.0, "lainnya": 8.0}
+                    "kamar_mandi": 6.0, "lantai": 6.0, "atap_talang": 12.0, "jalan_depan": 20.0, "saluran_luar": 6.0,
+                    "dinding_luar": 12.0, "kolom_balok": 4.0, "plafon_ruang": 9.0, "dapur": 6.0, "kusen": 3.0,
+                    "panel_listrik": 1.5, "sumber_air_foto": 3.0, "lainnya": 8.0}
 
 
 def _kerangka(biner: np.ndarray) -> np.ndarray:
@@ -540,7 +542,7 @@ def _ekstrak_poligon(
 def _jenis_sesuai_area(jenis_dasar: str, area: str) -> str:
     area = (area or "lainnya").lower()
     if jenis_dasar == "cat_mengelupas":
-        if area == "plafon_basah":
+        if area in ("plafon_basah", "plafon_ruang"):
             return "kerusakan_plafon"
         if area == "lantai":
             return "keramik_rusak"
@@ -548,13 +550,13 @@ def _jenis_sesuai_area(jenis_dasar: str, area: str) -> str:
     if jenis_dasar == "noda_lembap":
         if area == "atap_talang":
             return "atap_bocor"
-        if area == "plafon_basah":
+        if area in ("plafon_basah", "plafon_ruang"):
             return "kerusakan_plafon"
         return "noda_lembap"
     if jenis_dasar == "retak_dinding":
         if area == "lantai":
             return "keramik_rusak"
-        if area == "plafon_basah":
+        if area in ("plafon_basah", "plafon_ruang"):
             return "kerusakan_plafon"
         return "retak_dinding"
     return jenis_dasar

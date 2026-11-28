@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { usePembayaran } from "../../komponen/Pembayaran";
+import { STATUS_INSPEKSI } from "./detail/TabLaporan";
 import {
   LuArrowRight,
   LuBadgeCheck,
@@ -6,7 +8,10 @@ import {
   LuChevronDown,
   LuChevronRight,
   LuClipboardCheck,
+  LuCamera,
   LuCompass,
+  LuUserCheck,
+  LuCalendarClock,
   LuFileText,
   LuHouse,
   LuLock,
@@ -23,13 +28,14 @@ import {
 import { KartuProperti } from "../../komponen/KartuProperti";
 import { Maskot, MaskotPesan, poseRisiko } from "../../komponen/Maskot";
 import { Peta } from "../../komponen/Peta";
-import { CincinSkor, GalatMuat, Kartu, Lencana, Tombol } from "../../komponen/ui";
+import { CincinSkor, GalatMuat, Kartu, Lencana, Pilihan, Tombol } from "../../komponen/ui";
 import { api } from "../../lib/api";
 import { kapital, rupiah, rupiahRingkas, tanggal } from "../../lib/format";
 import { AngkaHidup, Muncul } from "../../lib/gerak";
 import { useData, useJudul } from "../../lib/hooks";
 import { labelTujuan, useKonfigurasi } from "../../lib/konfigurasi";
 import { Tautan } from "../../lib/router";
+import { useNotifikasi } from "../../lib/notifikasi";
 import { NADA_STATUS_BAYAR } from "./Pembayaran";
 
 const NADA_LEVEL = { rendah: "sukses", sedang: "peringatan", tinggi: "bahaya" };
@@ -162,8 +168,10 @@ function AlurKeputusan({ fokus }) {
   );
 }
 
+const MAKS_TRANSAKSI = 4;
+
 /* ---------------- Kartu properti fokus + peta ---------------- */
-function PanelProperti({ fokus }) {
+function PanelProperti({ fokus, onUbahTujuan, mengubah }) {
   const konfigurasi = useKonfigurasi();
   const { properti, lokasi } = fokus;
   return (
@@ -184,6 +192,26 @@ function PanelProperti({ fokus }) {
           </span>
         </div>
       </header>
+      <div className={`tujuan-x ${mengubah ? "tujuan-x--memuat" : ""}`}>
+        <div className="tujuan-x__label">
+          <strong className="teks-kecil">Tujuan pembelian</strong>
+          <span className="teks-mini teks-redup">Bobot skor lokasi menyesuaikan tujuan</span>
+        </div>
+        <div className="tujuan-x__pilihan" role="radiogroup" aria-label="Tujuan pembelian">
+          {konfigurasi.tujuan.map((t) => (
+            <button
+              key={t.kode}
+              type="button"
+              role="radio"
+              aria-checked={properti.tujuan === t.kode}
+              disabled={mengubah}
+              onClick={() => properti.tujuan !== t.kode && onUbahTujuan(t.kode)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
       {properti.lat != null && (
         <div className="panel-properti__peta">
           <Peta
@@ -433,6 +461,121 @@ function PanelInvestasi({ fokus }) {
   );
 }
 
+/* ---------------- Inspeksi profesional & mode survei ---------------- */
+const ALUR_INSPEKSI = [
+  { kode: "menunggu", label: "Dipesan" },
+  { kode: "dijadwalkan", label: "Dijadwalkan" },
+  { kode: "diperiksa", label: "Diperiksa" },
+  { kode: "tervalidasi", label: "Tervalidasi" },
+];
+
+function PanelInspeksi({ fokus, onSelesai }) {
+  const { bayar, proses, modal } = usePembayaran({ onLunas: onSelesai });
+  const { inspeksi, properti, survei, jumlah_foto: jumlahFoto } = fokus;
+  const kelengkapan = survei?.kelengkapan;
+  const persenSurvei = kelengkapan ? Math.round((kelengkapan.persen ?? (kelengkapan.terpenuhi / Math.max(1, kelengkapan.total)) * 100) || 0) : 0;
+  const posisi = inspeksi ? ALUR_INSPEKSI.findIndex((a) => a.kode === inspeksi.status) : -1;
+  const status = inspeksi && STATUS_INSPEKSI[inspeksi.status];
+
+  return (
+    <Muncul as="section" className="panel-x inspeksi-x">
+      <div className="inspeksi-x__kepala">
+        <div>
+          <span className="langkah-x__label">Inspeksi & survei</span>
+          <h3 className="panel-x__judul" style={{ marginBottom: 4 }}>
+            {inspeksi ? "Inspeksi profesional" : "Pastikan kondisi bangunan"}
+          </h3>
+          {status && <Lencana nada={status.nada}>{status.teks}</Lencana>}
+        </div>
+        <Maskot pose={inspeksi?.status === "tervalidasi" ? "laporan_selesai" : inspeksi ? "renovasi" : "menganalisis"} ukuran={92} />
+      </div>
+
+      {inspeksi ? (
+        <>
+          <ol className="inspeksi-x__alur" style={{ "--maju": `${(Math.max(0, posisi) / (ALUR_INSPEKSI.length - 1)) * 100}%` }}>
+            {ALUR_INSPEKSI.map((a, i) => (
+              <li key={a.kode} data-status={i < posisi ? "selesai" : i === posisi ? "aktif" : "menunggu"}>
+                <span className="inspeksi-x__titik" />
+                <span className="teks-mini">{a.label}</span>
+              </li>
+            ))}
+          </ol>
+          <dl className="inspeksi-x__info">
+            <div>
+              <dt><LuUserCheck aria-hidden="true" /> Analis</dt>
+              <dd>{inspeksi.analis_nama || "Belum ditugaskan"}</dd>
+            </div>
+            <div>
+              <dt><LuCalendarClock aria-hidden="true" /> Jadwal</dt>
+              <dd>{inspeksi.jadwal ? tanggal(inspeksi.jadwal, true) : "Menunggu konfirmasi"}</dd>
+            </div>
+          </dl>
+          {inspeksi.catatan && inspeksi.status === "tervalidasi" && <blockquote className="kutipan">{inspeksi.catatan}</blockquote>}
+          <Tombol ke={`/app/properti/${properti.id}?tab=laporan`} varian="sekunder" ikonKanan={LuArrowRight}>
+            Lihat detail inspeksi
+          </Tombol>
+        </>
+      ) : (
+        <>
+          <div className="inspeksi-x__survei">
+            <div className="baris-antara">
+              <span className="teks-kecil tebal">
+                <LuCamera aria-hidden="true" /> Mode survei mandiri
+              </span>
+              <span className="teks-mini teks-redup">{jumlahFoto} foto</span>
+            </div>
+            <div className="batang-x">
+              <span className="batang-x__isi batang-x__isi--disarankan" style={{ "--lebar": `${Math.max(4, persenSurvei)}%` }} />
+            </div>
+            <span className="teks-mini teks-redup">
+              {kelengkapan?.belum?.length ? `${kelengkapan.belum.length} area wajib belum difoto` : jumlahFoto ? "Semua area wajib sudah difoto" : "Foto area penting dengan panduan HomeWise"}
+            </span>
+          </div>
+          <p className="teks-kecil teks-redup">
+            Ingin kepastian? Analis HomeWise datang ke lokasi, memeriksa struktur dan instalasi, lalu memvalidasi temuan AI.
+          </p>
+          <div className="baris" style={{ flexWrap: "wrap", gap: 8 }}>
+            <Tombol ke={`/app/properti/${properti.id}/survei`} varian="sekunder" ikon={LuCamera}>
+              {jumlahFoto ? "Lanjutkan survei" : "Mulai mode survei"}
+            </Tombol>
+            <Tombol onClick={() => bayar("inspeksi_profesional", properti.id)} memuat={proses} ikon={LuClipboardCheck}>
+              Pesan inspeksi
+            </Tombol>
+          </div>
+        </>
+      )}
+      {modal}
+    </Muncul>
+  );
+}
+
+/* ---------------- Lanjutkan dari sini (fitur lama) ---------------- */
+function PerluTindakan({ properti }) {
+  const daftar = properti.filter((p) => p.tahap.kode !== "tervalidasi").slice(0, 3);
+  if (!daftar.length) return null;
+  return (
+    <Kartu judul="Lanjutkan dari sini" rapat>
+      <ul className="daftar-tindakan">
+        {daftar.map((p) => (
+          <li key={p.id}>
+            <Tautan ke={p.tahap.kode === "kandidat" ? `/app/properti/${p.id}/survei` : `/app/properti/${p.id}`}>
+              <span className="pil-tahap" data-tahap={p.tahap.kode}>
+                <span className="pil-tahap__titik" aria-hidden="true" />
+                {p.tahap.label}
+              </span>
+              <span className="daftar-tindakan__teks">
+                <strong className="teks-kecil" style={{ display: "block" }}>{p.nama}</strong>
+                <span className="teks-mini teks-redup">{p.tahap.langkah}</span>
+              </span>
+              <LuChevronRight aria-hidden="true" className="daftar-tindakan__panah" />
+            </Tautan>
+          </li>
+        ))}
+      </ul>
+    </Kartu>
+  );
+}
+
 /* ---------------- Langkah berikutnya ---------------- */
 function LangkahBerikutnya({ fokus }) {
   const [buka, setBuka] = useState(false);
@@ -475,6 +618,22 @@ export default function Dasbor() {
   const konfigurasi = useKonfigurasi();
   const [fokusId, setFokusId] = useState(null);
   const { data, galat, memuat, muatUlang } = useData(() => api.get(`/dasbor${fokusId ? `?fokus=${fokusId}` : ""}`), [fokusId]);
+  const beriTahu = useNotifikasi();
+  const [mengubahTujuan, setMengubahTujuan] = useState(false);
+  const ubahTujuan = async (tujuan) => {
+    if (!data?.fokus) return;
+    setMengubahTujuan(true);
+    try {
+      await api.patch(`/properti/${data.fokus.properti.id}`, { tujuan });
+      setFokusId(data.fokus.properti.id);
+      await muatUlang({ diam: true });
+      beriTahu(`Skor dihitung ulang untuk tujuan ${labelTujuan(konfigurasi, tujuan).toLowerCase()}.`);
+    } catch (e) {
+      beriTahu(e.message, "galat");
+    } finally {
+      setMengubahTujuan(false);
+    }
+  };
 
   if (memuat && !data) return <KerangkaDasbor />;
   if (galat)
@@ -488,11 +647,48 @@ export default function Dasbor() {
   if (!data) return <GalatMuat galat={galat} onCobaLagi={muatUlang} />;
 
   const { pengguna, statistik, properti_terbaru: properti, pembayaran_terbaru: pembayaran, fokus } = data;
-  const namaPaket = (kode) => konfigurasi.paket.find((p) => p.kode === kode)?.nama || kode;
+  const namaPaket = (kode) => konfigurasi.paket.find((p) => p.kode === kode)?.nama || kapital(String(kode || "").replace(/_/g, " "));
+  const pilihanUtama = properti.find((p) => p.pilihan_utama);
 
   return (
     <div className="dasbor-x">
       <Kokpit pengguna={pengguna} statistik={statistik} fokus={fokus} />
+
+      {(pengguna.kredit_laporan > 0 || pilihanUtama || statistik.inspeksi_aktif > 0) && (
+        <div className="info-x">
+          {pengguna.kredit_laporan > 0 && (
+            <Muncul className="info-x__item info-x__item--kredit">
+              <LuBadgeCheck aria-hidden="true" />
+              <div>
+                <strong className="teks-kecil">
+                  {pengguna.kredit_laporan === 1 ? "Anda memiliki 1 Kredit Free Trial" : `Anda memiliki ${pengguna.kredit_laporan} Kredit Laporan`}
+                </strong>
+                <span className="teks-mini">Buka Laporan Lengkap: analisis foto & estimasi renovasi.</span>
+              </div>
+              <Tombol ke="/app/properti/baru" ukuran="kecil" varian="sekunder">Pakai</Tombol>
+            </Muncul>
+          )}
+          {pilihanUtama && (
+            <Muncul jeda={0.06} className="info-x__item info-x__item--utama">
+              <LuStar aria-hidden="true" />
+              <div>
+                <strong className="teks-kecil">Rumah pilihan utama: {pilihanUtama.nama}</strong>
+                <span className="teks-mini">Hitung skenario DP, tenor, dan cicilan bulanan.</span>
+              </div>
+              <Tombol ke={`/app/kpr/${pilihanUtama.id}`} ukuran="kecil" varian="sekunder" ikonKanan={LuArrowRight}>Simulasi KPR</Tombol>
+            </Muncul>
+          )}
+          {statistik.inspeksi_aktif > 0 && (
+            <Muncul jeda={0.12} className="info-x__item info-x__item--inspeksi">
+              <LuClipboardCheck aria-hidden="true" />
+              <div>
+                <strong className="teks-kecil">{statistik.inspeksi_aktif} inspeksi sedang berjalan</strong>
+                <span className="teks-mini">Laporan diperbarui setelah analis memvalidasi.</span>
+              </div>
+            </Muncul>
+          )}
+        </div>
+      )}
 
       {fokus ? (
         <>
@@ -507,7 +703,7 @@ export default function Dasbor() {
           <div className={`dasbor-x__fokus ${memuat ? "dasbor-x__fokus--memuat" : ""}`} key={fokus.properti.id}>
             <AlurKeputusan fokus={fokus} />
             <div className="dasbor-x__papan">
-              <PanelProperti fokus={fokus} />
+              <PanelProperti fokus={fokus} onUbahTujuan={ubahTujuan} mengubah={mengubahTujuan} />
               <div className="dasbor-x__kolom">
                 <PanelSkor fokus={fokus} />
                 <PanelRisiko fokus={fokus} />
@@ -519,6 +715,7 @@ export default function Dasbor() {
               <PanelInvestasi fokus={fokus} />
               <LangkahBerikutnya fokus={fokus} />
             </div>
+            <PanelInspeksi fokus={fokus} onSelesai={() => muatUlang({ diam: true })} />
           </div>
         </>
       ) : (
@@ -548,7 +745,8 @@ export default function Dasbor() {
               Lihat semua
             </Tombol>
           </div>
-          <div className="kisi-properti">
+          <PerluTindakan properti={properti} />
+          <div className="kisi-properti" style={{ marginTop: 16 }}>
             {properti.map((p, i) => (
               <Muncul key={p.id} jeda={i * 0.06}>
                 <KartuProperti properti={p} />
@@ -559,10 +757,10 @@ export default function Dasbor() {
       )}
 
       <div className="dasbor-x__papan dasbor-x__papan--bawah">
-        <Kartu judul="Transaksi terakhir" aksi={<Tombol ke="/app/pembayaran" varian="hantu" ukuran="kecil">Riwayat</Tombol>}>
+        <Kartu className="transaksi-x" judul="Transaksi terakhir" aksi={<Tombol ke="/app/pembayaran" varian="hantu" ukuran="kecil" ikonKanan={LuChevronRight}>Riwayat</Tombol>}>
           {pembayaran.length ? (
             <ul className="daftar-sederhana">
-              {pembayaran.map((b) => (
+              {pembayaran.slice(0, MAKS_TRANSAKSI).map((b) => (
                 <li key={b.order_id}>
                   <div>
                     <strong className="teks-kecil">{namaPaket(b.paket)}</strong>
@@ -577,6 +775,11 @@ export default function Dasbor() {
             </ul>
           ) : (
             <p className="teks-kecil teks-redup">Belum ada transaksi.</p>
+          )}
+          {pembayaran.length > MAKS_TRANSAKSI && (
+            <Tautan ke="/app/pembayaran" className="transaksi-x__lebih">
+              Lihat {pembayaran.length - MAKS_TRANSAKSI} transaksi lainnya
+            </Tautan>
           )}
         </Kartu>
         <section className="promo-x">

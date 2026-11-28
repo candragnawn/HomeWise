@@ -5,6 +5,7 @@ from flask import Blueprint, current_app, request, send_from_directory
 from ..layanan import ai_klien, harga_tanah, lokasi, midtrans, penjelasan
 from ..layanan.konstanta import (
     AREA_FOTO,
+    BAGIAN_SURVEI,
     INDIKATOR,
     JARAK_FOTO,
     JENIS_KERUSAKAN,
@@ -46,6 +47,7 @@ def konfigurasi():
         "kategori_fasilitas": KATEGORI_FASILITAS,
         "jenis_kerusakan": JENIS_KERUSAKAN,
         "area_foto": AREA_FOTO,
+        "bagian_survei": BAGIAN_SURVEI,
         "jarak_foto": JARAK_FOTO,
         "sumber_foto": SUMBER_FOTO,
         "pertanyaan_survei": PERTANYAAN_SURVEI,

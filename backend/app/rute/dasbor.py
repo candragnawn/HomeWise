@@ -64,6 +64,9 @@ def _fokus(pengguna, daftar, ringkas):
             "kelengkapan": pn.get("kelengkapan"),
         } if pn else None,
         "rekomendasi": (d.get("rekomendasi") or [])[:4],
+        "inspeksi": d.get("inspeksi"),
+        "jumlah_foto": d.get("jumlah_foto", 0),
+        "survei": {"kelengkapan": (d.get("survei") or {}).get("kelengkapan")},
     }
 
 

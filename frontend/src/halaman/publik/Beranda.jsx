@@ -347,7 +347,7 @@ function AnalisisTujuan() {
   const [aktif, setAktif] = useState("rumah_tinggal");
   const terpilih = tujuan.find((t) => t.kode === aktif);
   const bobot = useMemo(
-    () => (terpilih ? Object.entries(terpilih.bobot).sort((a, b) => b[1] - a[1]) : []),
+    () => (terpilih?.bobot ? Object.entries(terpilih.bobot).sort((a, b) => b[1] - a[1]) : []),
     [terpilih],
   );
 

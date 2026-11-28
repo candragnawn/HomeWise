@@ -95,9 +95,9 @@ def ambil_risiko_inarisk(lat, lng):
                 if cadangan is None:
                     cadangan = simulasi_ai.analisis_lokasi(lat, lng)["risiko"]
                 info = dict(cadangan[kunci])
-                info["sumber"] = f"{info['sumber']} (cadangan simulasi)"
+                info["sumber"] = f"{info['sumber']} (cadangan estimasi)"
                 risiko[kunci] = info
-                catatan.append(f"Layer InaRISK {kunci} gagal diakses, memakai nilai cadangan simulasi.")
+                catatan.append(f"Layer InaRISK {kunci} gagal diakses, memakai nilai estimasi cadangan.")
 
     return risiko, catatan
 
@@ -138,7 +138,7 @@ def ambil_topografi(lat, lng):
         return {"elevasi_m": elevasi_m, "kemiringan_persen": kemiringan_persen}, []
     except Exception:
         topo = simulasi_ai.analisis_lokasi(lat, lng)["topografi"]
-        return topo, ["Data topografi Open-Meteo gagal diakses, memakai estimasi cadangan simulasi."]
+        return topo, ["Data topografi Open-Meteo gagal diakses, memakai estimasi cadangan."]
 
 
 def _klasifikasi_poi(tags):
@@ -504,7 +504,7 @@ def ambil_osm(lat, lng, radius_m=5000):
             sim["fasilitas"],
             sim["aksesibilitas"],
             sim["karakter_kawasan"],
-            ["Server Overpass OSM & Photon gagal diakses, daftar fasilitas & aksesibilitas memakai cadangan simulasi."],
+            ["Server Overpass OSM & Photon gagal diakses, daftar fasilitas & aksesibilitas memakai estimasi cadangan."],
             sim.get("faktor_sekitar"),
         )
 

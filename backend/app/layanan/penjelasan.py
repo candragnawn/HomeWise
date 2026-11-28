@@ -63,6 +63,24 @@ def rekomendasi(hasil_lokasi, temuan, punya_inspeksi, survei=None, kelengkapan=N
         daftar.append("Minta ahli struktur memeriksa retakan untuk memastikan tidak berkaitan dengan pondasi.")
     if any(t["jenis"] in ("noda_lembap", "atap_bocor") for t in aktif):
         daftar.append("Cek sumber kebocoran saat atau setelah hujan, termasuk talang dan sambungan atap.")
+    if jawaban.get("retak_lebar") == "Ya" or jawaban.get("dinding_miring") == "Ya":
+        daftar.append("Saat survei ditemukan retak lebar/miring atau bangunan terlihat turun. Ini prioritas utama untuk diperiksa ahli struktur sebelum menawar.")
+    if jawaban.get("bekas_banjir") == "Ya" or jawaban.get("got_tergenang") == "Ya":
+        daftar.append("Ada tanda genangan di dinding bawah atau got depan. Tanyakan ketinggian banjir terakhir dan anggarkan perbaikan drainase.")
+    if jawaban.get("noda_plafon") == "Ya" or jawaban.get("talang_rusak") == "Ya":
+        daftar.append("Ada indikasi bocor dari plafon atau talang. Minta penjual memperbaiki sebelum serah terima atau kurangi harga sebesar biaya perbaikan atap.")
+    if jawaban.get("air_lancar") == "Pelan / mampet" or jawaban.get("bau_jamur") == "Ya":
+        daftar.append("Saluran air pelan atau area basah lembap. Periksa pipa pembuangan, septic tank, dan waterproofing kamar mandi.")
+    if jawaban.get("tanda_rayap") == "Ya":
+        daftar.append("Ada tanda rayap. Anggarkan anti-rayap dan cek kayu rangka atap yang tidak terlihat.")
+    if jawaban.get("lantai_kopong") == "Ya" or jawaban.get("pintu_macet") == "Ya":
+        daftar.append("Keramik kopong atau pintu macet bisa tanda lantai/kusen bergerak. Cek apakah menyebar di banyak ruangan.")
+    if jawaban.get("mcb_turun") == "Ya":
+        daftar.append("Instalasi listrik bermasalah (MCB sering turun atau kabel terkelupas). Minta teknisi memeriksa sebelum ditempati.")
+    if jawaban.get("pbb_lunas") == "Ada tunggakan":
+        daftar.append("Ada tunggakan PBB. Pastikan dilunasi penjual sebelum akta jual beli.")
+    if jawaban.get("sengketa") == "Ya":
+        daftar.append("Properti disebut bersengketa, disita, atau masih diagunkan. Jangan membayar uang muka sebelum statusnya bersih.")
     if kelengkapan and kelengkapan["belum"]:
         daftar.append("Foto belum mencakup: " + ", ".join(a.lower() for a in kelengkapan["belum"]) + ". Kerusakan di area itu belum terhitung.")
     if ada_foto_iklan:

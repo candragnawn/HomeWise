@@ -77,6 +77,14 @@ export function Peta({ pusat, fasilitas = DAFTAR_KOSONG, kategoriFasilitas = OBJ
     };
   }, []);
 
+  // Ukuran wadah bisa berubah (kartu meregang mengikuti kolom sebelah): segarkan peta.
+  useEffect(() => {
+    if (status !== "siap" || !wadah.current || typeof ResizeObserver === "undefined") return;
+    const pengamat = new ResizeObserver(() => peta.current?.invalidateSize());
+    pengamat.observe(wadah.current);
+    return () => pengamat.disconnect();
+  }, [status]);
+
   useEffect(() => {
     const L = window.L;
     if (status !== "siap" || !L || !lapisan.current) return;

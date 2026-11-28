@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { LuArrowRight, LuBadgeDollarSign, LuInfo, LuLayers, LuLayoutDashboard, LuLogOut, LuMap, LuMenu, LuRoute, LuUsers, LuX } from "react-icons/lu";
+import { LuArrowRight, LuBadgeDollarSign, LuInfo, LuLayers, LuLayoutDashboard, LuLogOut, LuMap, LuMenu, LuRoute, LuTarget, LuX } from "react-icons/lu";
 import { BERANDA_PERAN, useAuth } from "../../lib/auth";
 import { Tautan, useRouter } from "../../lib/router";
 import { Tombol } from "../ui";
@@ -8,7 +8,7 @@ import { Logo } from "./Logo";
 const MENU = [
   { bagian: "fitur", label: "Fitur", ikon: LuLayers },
   { bagian: "cara-kerja", label: "Cara kerja", ikon: LuRoute },
-  { bagian: "segmen", label: "Untuk siapa", ikon: LuUsers },
+  { bagian: "tujuan", label: "Per tujuan", ikon: LuTarget },
   { ke: "/peta-harga", label: "Peta Harga Tanah", ikon: LuMap },
   { ke: "/harga", label: "Harga", ikon: LuBadgeDollarSign },
   { bagian: "tim", label: "Tentang", ikon: LuInfo },

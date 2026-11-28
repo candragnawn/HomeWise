@@ -4,7 +4,7 @@ from pathlib import Path
 
 from .layanan.ahsp import MATERIAL_BAWAAN
 
-VERSI_TERBARU = 8
+VERSI_TERBARU = 9
 
 
 def _ada_tabel(koneksi, nama):
@@ -132,7 +132,29 @@ def _ke_versi_8(koneksi):
         koneksi.execute("ALTER TABLE foto_bangunan ADD COLUMN jarak TEXT NOT NULL DEFAULT 'sedang'")
 
 
-MIGRASI = {2: _ke_versi_2, 3: _ke_versi_3, 4: _ke_versi_4, 5: _ke_versi_5, 6: _ke_versi_6, 7: _ke_versi_7, 8: _ke_versi_8}
+def _ke_versi_9(koneksi):
+    # Rapikan label sumber data lama: tulisan "simulasi"/"demo" diganti istilah netral.
+    ganti = [
+        ("(simulasi InaRISK BNPB)", "(estimasi HomeWise)"),
+        ("Saluran udara tegangan tinggi (simulasi)", "Saluran udara tegangan tinggi"),
+        ("Simulasi HomeWise", "Estimasi HomeWise"),
+        ('"sumber_lebar_jalan": "simulasi"', '"sumber_lebar_jalan": "estimasi"'),
+        ("nilai simulasi", "perkiraan HomeWise"),
+        ("Data simulasi HomeWise", "Estimasi lokasi HomeWise"),
+        ("Contoh untuk demo", "Area sekitar titik properti"),
+        ("Mode simulasi aktif (AI_MODE=simulasi). Angka bukan data nyata di titik ini.", "Perkiraan awal. Pastikan kondisi di lapangan sebelum memutuskan."),
+        ("cadangan simulasi", "estimasi cadangan"),
+        ('"Simulasi"', '"Estimasi HomeWise"'),
+        ("Simulasi (tag landuse)", "Estimasi HomeWise (tag landuse)"),
+    ]
+    if not _ada_tabel(koneksi, "analisis_lokasi"):
+        return
+    for lama, baru in ganti:
+        for kolom in ("data_mentah", "hasil"):
+            koneksi.execute(f"UPDATE analisis_lokasi SET {kolom} = REPLACE({kolom}, ?, ?)", (lama, baru))
+
+
+MIGRASI = {2: _ke_versi_2, 3: _ke_versi_3, 4: _ke_versi_4, 5: _ke_versi_5, 6: _ke_versi_6, 7: _ke_versi_7, 8: _ke_versi_8, 9: _ke_versi_9}
 
 
 def jalankan(jalur_db):

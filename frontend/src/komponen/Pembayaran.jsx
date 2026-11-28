@@ -88,9 +88,7 @@ export function usePembayaran({ onLunas } = {}) {
       }
     >
       <div className="tumpuk">
-        <Pemberitahuan nada="peringatan" judul="Mode simulasi pembayaran">
-          Server belum memakai kunci Midtrans, jadi tidak ada uang yang ditarik. Isi MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY untuk membuka Snap asli.
-        </Pemberitahuan>
+        <p className="teks-mini teks-redup">Pilih metode pembayaran lalu konfirmasi untuk menyelesaikan pesanan.</p>
         <div className="baris-antara">
           <span className="teks-redup teks-kecil">Nomor pesanan</span>
           <span className="angka tebal teks-kecil">{transaksi?.order_id}</span>

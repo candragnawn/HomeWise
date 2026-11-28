@@ -72,28 +72,73 @@ LUAS_BIDANG_FOTO = {
     "kamar_mandi": 6.0,
     "lantai": 6.0,
     "atap_talang": 12.0,
+    "jalan_depan": 20.0,
+    "saluran_luar": 6.0,
+    "dinding_luar": 12.0,
+    "kolom_balok": 4.0,
+    "plafon_ruang": 9.0,
+    "dapur": 6.0,
+    "kusen": 3.0,
+    "panel_listrik": 1.5,
+    "sumber_air_foto": 3.0,
     "lainnya": 8.0,
 }
 
 # Lebar jalur bongkar/plester di sepanjang retak (m), per tingkat keparahan.
 LEBAR_JALUR_RETAK = {"ringan": 0.15, "sedang": 0.30, "berat": 0.50}
 
+# Survei/inspeksi mandiri dibagi per bagian rumah. Setiap bagian berisi titik foto dan cek cepat.
+BAGIAN_SURVEI = [
+    {"kode": "eksterior", "label": "Eksterior & lingkungan", "ikon": "rumah",
+     "pengantar": "Mulai dari luar: tampak depan, akses jalan, dan saluran air di sekitar rumah."},
+    {"kode": "struktur", "label": "Struktur & dinding", "ikon": "dinding",
+     "pengantar": "Cari retak, rembesan, dan bekas banjir. Retak miring atau lebar paling penting dicatat."},
+    {"kode": "atap", "label": "Atap & plafon", "ikon": "atap",
+     "pengantar": "Kebocoran atap paling sering tersembunyi. Lihat plafon di bawah atap dan dekat area basah."},
+    {"kode": "basah", "label": "Kamar mandi & dapur", "ikon": "air",
+     "pengantar": "Area basah rawan rembes, jamur, dan saluran mampet. Nyalakan keran dan siram kloset."},
+    {"kode": "lantai", "label": "Lantai, pintu & jendela", "ikon": "lantai",
+     "pengantar": "Ketuk keramik, buka-tutup pintu dan jendela, dan periksa kusen dari rayap."},
+    {"kode": "utilitas", "label": "Listrik & air", "ikon": "listrik",
+     "pengantar": "Instalasi tersembunyi tapi mahal kalau rusak. Foto panel listrik dan sumber air."},
+    {"kode": "dokumen", "label": "Dokumen & legalitas", "ikon": "dokumen",
+     "pengantar": "Tanyakan ke penjual atau agen. Jawaban ini masuk ke rekomendasi laporan."},
+]
+
 AREA_FOTO = [
-    {"kode": "fasad", "label": "Tampak depan", "wajib": True,
+    {"kode": "fasad", "bagian": "eksterior", "label": "Tampak depan", "wajib": True,
      "panduan": "Foto dari seberang jalan sampai seluruh bangunan dan atap terlihat."},
-    {"kode": "dinding_bawah", "label": "Dinding bagian bawah", "wajib": True,
+    {"kode": "jalan_depan", "bagian": "eksterior", "label": "Jalan & akses depan", "wajib": False,
+     "panduan": "Lebar jalan, kondisi aspal/paving, dan apakah mobil bisa masuk."},
+    {"kode": "saluran_luar", "bagian": "eksterior", "label": "Got & saluran depan", "wajib": False,
+     "panduan": "Got tersumbat atau bekas genangan menandakan risiko banjir lokal."},
+    {"kode": "dinding_luar", "bagian": "struktur", "label": "Dinding luar", "wajib": False,
+     "panduan": "Dinding samping dan belakang: retak, lumut, atau cat menggelembung."},
+    {"kode": "dinding_bawah", "bagian": "struktur", "label": "Dinding bagian bawah", "wajib": True,
      "panduan": "Dekatkan ke 0–100 cm dari lantai. Garis noda atau cat menggelembung bisa jadi bekas banjir."},
-    {"kode": "sudut_bukaan", "label": "Sudut jendela & pintu", "wajib": True,
+    {"kode": "sudut_bukaan", "bagian": "struktur", "label": "Sudut jendela & pintu", "wajib": True,
      "panduan": "Retak miring di sudut kusen bisa menandakan penurunan pondasi."},
-    {"kode": "plafon_basah", "label": "Plafon dekat kamar mandi & dapur", "wajib": True,
-     "panduan": "Cari noda kuning, plafon melendut, atau jamur."},
-    {"kode": "kamar_mandi", "label": "Kamar mandi", "wajib": True,
-     "panduan": "Dinding, nat keramik, dan lantai di sekitar kloset serta saluran air."},
-    {"kode": "lantai", "label": "Lantai", "wajib": True,
-     "panduan": "Keramik retak, terangkat, atau berbunyi kopong saat diketuk."},
-    {"kode": "atap_talang", "label": "Atap & talang", "wajib": False,
+    {"kode": "kolom_balok", "bagian": "struktur", "label": "Kolom & balok", "wajib": False,
+     "panduan": "Pertemuan kolom dan balok, terutama di teras dan garasi. Cari retak atau besi berkarat."},
+    {"kode": "atap_talang", "bagian": "atap", "label": "Atap & talang", "wajib": True,
      "panduan": "Dari luar atau loteng: genteng bergeser, talang berkarat, rembesan."},
-    {"kode": "lainnya", "label": "Area lain", "wajib": False,
+    {"kode": "plafon_basah", "bagian": "atap", "label": "Plafon dekat kamar mandi & dapur", "wajib": True,
+     "panduan": "Cari noda kuning, plafon melendut, atau jamur."},
+    {"kode": "plafon_ruang", "bagian": "atap", "label": "Plafon ruang utama & kamar", "wajib": False,
+     "panduan": "Noda melingkar atau retak memanjang di plafon kamar dan ruang tamu."},
+    {"kode": "kamar_mandi", "bagian": "basah", "label": "Kamar mandi", "wajib": True,
+     "panduan": "Dinding, nat keramik, dan lantai di sekitar kloset serta saluran air."},
+    {"kode": "dapur", "bagian": "basah", "label": "Dapur & tempat cuci", "wajib": True,
+     "panduan": "Dinding di belakang kompor dan bak cuci, serta bagian bawah kabinet."},
+    {"kode": "lantai", "bagian": "lantai", "label": "Lantai", "wajib": True,
+     "panduan": "Keramik retak, terangkat, atau berbunyi kopong saat diketuk."},
+    {"kode": "kusen", "bagian": "lantai", "label": "Pintu, jendela & kusen", "wajib": False,
+     "panduan": "Kusen keropos atau berlubang kecil bisa tanda rayap. Foto dari dekat."},
+    {"kode": "panel_listrik", "bagian": "utilitas", "label": "Panel listrik / MCB", "wajib": True,
+     "panduan": "Foto meteran PLN dan panel MCB. Kabel terkelupas atau sambungan berantakan perlu dicatat."},
+    {"kode": "sumber_air_foto", "bagian": "utilitas", "label": "Sumber air & tandon", "wajib": False,
+     "panduan": "Meteran PDAM, pompa, atau tandon. Lihat karat dan kebocoran."},
+    {"kode": "lainnya", "bagian": "lainnya", "label": "Area lain", "wajib": False,
      "panduan": "Kerusakan lain yang Anda temukan saat survei."},
 ]
 
@@ -109,19 +154,43 @@ JARAK_FOTO = [
     {"kode": "jauh", "label": "Jauh (5 m)", "meter": 5.0, "keterangan": "Satu bidang penuh (~31 m²)"},
 ]
 
+_YA_TIDAK = ["Tidak", "Ya", "Belum dicek"]
+
 PERTANYAAN_SURVEI = [
-    {"kode": "riwayat_banjir", "label": "Menurut warga atau penjual, pernah banjir?",
+    # Eksterior & lingkungan
+    {"kode": "riwayat_banjir", "bagian": "eksterior", "label": "Menurut warga atau penjual, pernah banjir?",
      "opsi": ["Tidak pernah", "Pernah, surut < 1 hari", "Pernah, lebih dari 1 hari", "Belum tahu"]},
-    {"kode": "sumber_air", "label": "Sumber air bersih",
-     "opsi": ["PDAM", "Sumur", "PDAM dan sumur", "Belum tahu"]},
-    {"kode": "daya_listrik", "label": "Daya listrik terpasang",
-     "opsi": ["900 VA", "1.300 VA", "2.200 VA", "3.500 VA atau lebih", "Belum tahu"]},
-    {"kode": "sertifikat", "label": "Jenis sertifikat",
-     "opsi": ["SHM", "SHGB", "AJB / girik", "Belum tahu"]},
-    {"kode": "izin_bangunan", "label": "IMB / PBG tersedia?",
-     "opsi": ["Ada", "Tidak ada", "Belum tahu"]},
-    {"kode": "akses_mobil", "label": "Mobil bisa masuk sampai depan rumah?",
+    {"kode": "akses_mobil", "bagian": "eksterior", "label": "Mobil bisa masuk sampai depan rumah?",
      "opsi": ["Bisa, dua arah", "Bisa, satu mobil", "Tidak bisa"]},
+    {"kode": "got_tergenang", "bagian": "eksterior", "label": "Got depan tergenang atau tersumbat?", "opsi": _YA_TIDAK},
+    # Struktur
+    {"kode": "retak_lebar", "bagian": "struktur", "label": "Ada retak lebih lebar dari 3 mm atau retak miring?", "opsi": _YA_TIDAK},
+    {"kode": "bekas_banjir", "bagian": "struktur", "label": "Ada garis noda atau cat menggelembung di dinding bawah?", "opsi": _YA_TIDAK},
+    {"kode": "dinding_miring", "bagian": "struktur", "label": "Dinding atau lantai terlihat miring/turun?", "opsi": _YA_TIDAK},
+    # Atap
+    {"kode": "noda_plafon", "bagian": "atap", "label": "Ada noda bocor atau plafon melendut?", "opsi": _YA_TIDAK},
+    {"kode": "talang_rusak", "bagian": "atap", "label": "Talang berkarat, bocor, atau tersumbat?", "opsi": _YA_TIDAK},
+    # Area basah
+    {"kode": "air_lancar", "bagian": "basah", "label": "Air keran deras dan saluran pembuangan lancar?",
+     "opsi": ["Lancar", "Pelan / mampet", "Belum dicek"]},
+    {"kode": "bau_jamur", "bagian": "basah", "label": "Tercium bau apek atau ada jamur?", "opsi": _YA_TIDAK},
+    # Lantai, pintu, jendela
+    {"kode": "lantai_kopong", "bagian": "lantai", "label": "Keramik berbunyi kopong saat diketuk?", "opsi": _YA_TIDAK},
+    {"kode": "pintu_macet", "bagian": "lantai", "label": "Pintu atau jendela macet saat dibuka-tutup?", "opsi": _YA_TIDAK},
+    {"kode": "tanda_rayap", "bagian": "lantai", "label": "Ada tanda rayap di kusen atau lantai kayu?", "opsi": _YA_TIDAK},
+    # Utilitas
+    {"kode": "daya_listrik", "bagian": "utilitas", "label": "Daya listrik terpasang",
+     "opsi": ["900 VA", "1.300 VA", "2.200 VA", "3.500 VA atau lebih", "Belum tahu"]},
+    {"kode": "mcb_turun", "bagian": "utilitas", "label": "MCB sering turun atau kabel terlihat terkelupas?", "opsi": _YA_TIDAK},
+    {"kode": "sumber_air", "bagian": "utilitas", "label": "Sumber air bersih",
+     "opsi": ["PDAM", "Sumur", "PDAM dan sumur", "Belum tahu"]},
+    # Dokumen
+    {"kode": "sertifikat", "bagian": "dokumen", "label": "Jenis sertifikat",
+     "opsi": ["SHM", "SHGB", "AJB / girik", "Belum tahu"]},
+    {"kode": "izin_bangunan", "bagian": "dokumen", "label": "IMB / PBG tersedia?",
+     "opsi": ["Ada", "Tidak ada", "Belum tahu"]},
+    {"kode": "pbb_lunas", "bagian": "dokumen", "label": "PBB 5 tahun terakhir lunas?", "opsi": ["Lunas", "Ada tunggakan", "Belum tahu"]},
+    {"kode": "sengketa", "bagian": "dokumen", "label": "Ada sengketa, sitaan, atau masih diagunkan?", "opsi": ["Tidak", "Ya", "Belum tahu"]},
 ]
 
 PRIORITAS = {

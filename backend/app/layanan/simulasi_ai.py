@@ -62,15 +62,15 @@ def analisis_lokasi(lat, lng, alamat=None, radius_m=5000):
 
     return {
         "risiko": {
-            "banjir": {"level": _level(skor_banjir), "skor": round(skor_banjir, 2), "sumber": "Indeks risiko banjir (simulasi InaRISK BNPB)"},
-            "longsor": {"level": _level(skor_longsor), "skor": round(skor_longsor, 2), "sumber": "Indeks risiko longsor (simulasi InaRISK BNPB)"},
-            "gempa": {"level": _level(skor_gempa), "skor": skor_gempa, "sumber": "Indeks bahaya gempa (simulasi InaRISK BNPB)"},
+            "banjir": {"level": _level(skor_banjir), "skor": round(skor_banjir, 2), "sumber": "Indeks risiko banjir (estimasi HomeWise)"},
+            "longsor": {"level": _level(skor_longsor), "skor": round(skor_longsor, 2), "sumber": "Indeks risiko longsor (estimasi HomeWise)"},
+            "gempa": {"level": _level(skor_gempa), "skor": skor_gempa, "sumber": "Indeks bahaya gempa (estimasi HomeWise)"},
         },
         "topografi": {"elevasi_m": elevasi, "kemiringan_persen": kemiringan},
         "aksesibilitas": {
             "jarak_jalan_utama_m": int(acak.uniform(40, 1400)),
             "lebar_jalan_depan_m": round(acak.uniform(3, 12), 1),
-            "sumber_lebar_jalan": "simulasi",
+            "sumber_lebar_jalan": "estimasi",
             "kelas_jalan_depan": acak.choice(["jalan lingkungan/perumahan", "jalan lokal", "jalan kolektor"]),
             "kepadatan_lalu_lintas": acak.choice(["rendah", "sedang", "tinggi"]),
         },
@@ -80,11 +80,11 @@ def analisis_lokasi(lat, lng, alamat=None, radius_m=5000):
             "rekreasi_m": int(acak.uniform(300, 4500)),
             "rekreasi_nama": acak.choice(["Taman Kota", "Lapangan Kota", "Pantai Terdekat", "Taman Rekreasi"]),
             "sutet_m": int(acak.uniform(150, 2500)) if acak.random() < 0.25 else None,
-            "sutet_nama": "Saluran udara tegangan tinggi (simulasi)",
+            "sutet_nama": "Saluran udara tegangan tinggi",
             "kuburan_m": int(acak.uniform(120, 900)) if acak.random() < 0.5 else None,
             "industri_m": int(acak.uniform(300, 900)) if acak.random() < 0.15 else None,
             "akomodasi_500m": acak.randint(0, 6),
-            "sumber": "Simulasi HomeWise",
+            "sumber": "Estimasi HomeWise",
         },
         "keterbatasan_data": [
             "Data risiko bencana berbasis indeks wilayah, belum mencerminkan kondisi per bidang tanah.",

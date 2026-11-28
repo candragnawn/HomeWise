@@ -519,3 +519,20 @@ def test_jarak_ke_garis_sutet():
     garis = [{"lat": -8.6700, "lon": 115.2200}, {"lat": -8.6700, "lon": 115.2400}]
     # Titik 0,001° (~110 m) di selatan garis horizontal.
     assert 100 <= _jarak_ke_garis_m(-8.6710, 115.2300, garis) <= 120
+
+
+def test_inspeksi_mandiri_per_bagian(klien):
+    header = masuk(klien, "demo@homewise.id", "demo12345")
+    konfig = klien.get("/api/konfigurasi").json["data"]
+    kode_bagian = {b["kode"] for b in konfig["bagian_survei"]}
+    assert len(kode_bagian) >= 7
+    assert all(a["bagian"] in kode_bagian | {"lainnya"} for a in konfig["area_foto"])
+    assert all(p["bagian"] in kode_bagian for p in konfig["pertanyaan_survei"])
+
+    respon = klien.put("/api/properti/1/survei", headers=header, json={"jawaban": {"retak_lebar": "Ya", "tanda_rayap": "Ya"}})
+    assert respon.status_code == 200
+    data = respon.json["data"]
+    assert "per_bagian" in data["survei"]["kelengkapan"]
+    assert any("ahli struktur" in r for r in data["rekomendasi"])
+    assert any("rayap" in r for r in data["rekomendasi"])
+    assert klien.put("/api/properti/1/survei", headers=header, json={"jawaban": {"retak_lebar": "Mungkin"}}).status_code == 422

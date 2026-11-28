@@ -8,7 +8,7 @@ import { useAuth } from "../../../lib/auth";
 import { tanggal } from "../../../lib/format";
 import { useNotifikasi } from "../../../lib/notifikasi";
 
-const STATUS_INSPEKSI = {
+export const STATUS_INSPEKSI = {
   menunggu: { teks: "Menunggu analis", nada: "peringatan" },
   dijadwalkan: { teks: "Dijadwalkan", nada: undefined },
   diperiksa: { teks: "Sedang diperiksa", nada: undefined },

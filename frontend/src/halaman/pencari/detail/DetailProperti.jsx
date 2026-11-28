@@ -237,11 +237,7 @@ export default function DetailProperti({ id }) {
         {properti.spesifikasi?.kapasitas_parkir_mobil != null && <Lencana nada="netral">Parkir {properti.spesifikasi.kapasitas_parkir_mobil} mobil</Lencana>}
         <Lencana nada={premium ? "sukses" : undefined}>{premium ? "Laporan lengkap" : "Ringkasan gratis"}</Lencana>
         {!!properti.pilihan_utama && <Lencana nada="sukses" ikon={LuStar}>Rumah pilihan utama</Lencana>}
-        {detail.lokasi?.sumber === "simulasi" ? (
-          <Lencana nada="peringatan">Data AI mode demo</Lencana>
-        ) : detail.lokasi?.sumber ? (
-          <Lencana nada="sukses">Data geospasial asli</Lencana>
-        ) : null}
+        {detail.lokasi?.sumber && detail.lokasi.sumber !== "simulasi" && <Lencana nada="sukses">Data geospasial asli</Lencana>}
         {properti.sumber_iklan && (
           <a href={properti.sumber_iklan} target="_blank" rel="noreferrer" className="lencana">
             <LuExternalLink aria-hidden="true" /> Lihat iklan

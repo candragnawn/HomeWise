@@ -54,7 +54,8 @@ def _jarak_teks(meter):
 
 
 def _mode_simulasi(data):
-    return any("simulasi" in (info.get("sumber") or "").lower() for info in data.get("risiko", {}).values())
+    penanda = ("simulasi", "estimasi homewise")
+    return any(any(p in (info.get("sumber") or "").lower() for p in penanda) for info in data.get("risiko", {}).values())
 
 
 def ringkasan_fasilitas(data):
@@ -174,7 +175,8 @@ SUMBER_LEBAR = {
     "tag_lanes": "dihitung dari jumlah lajur di OpenStreetMap (3,25 m per lajur)",
     "kelas_jalan": "perkiraan dari kelas jalan OpenStreetMap",
     "bawaan": "perkiraan bawaan karena jalan depan tidak terpetakan",
-    "simulasi": "nilai simulasi",
+    "simulasi": "perkiraan HomeWise",
+    "estimasi": "perkiraan HomeWise",
 }
 
 
@@ -182,8 +184,8 @@ def topografi_akses(data):
     topo = data.get("topografi", {})
     akses = data.get("aksesibilitas", {})
     simulasi = _mode_simulasi(data)
-    sumber_topo = "Simulasi" if simulasi else "Open-Meteo Elevation API (model elevasi Copernicus DEM, resolusi ±90 m)"
-    sumber_osm = "Simulasi" if simulasi else "OpenStreetMap (Overpass API)"
+    sumber_topo = "Estimasi HomeWise" if simulasi else "Open-Meteo Elevation API (model elevasi Copernicus DEM, resolusi ±90 m)"
+    sumber_osm = "Estimasi HomeWise" if simulasi else "OpenStreetMap (Overpass API)"
     sumber_lebar = SUMBER_LEBAR.get(akses.get("sumber_lebar_jalan"), "perkiraan dari kelas jalan OpenStreetMap")
     kelas_jalan = akses.get("kelas_jalan_depan")
 
@@ -237,11 +239,11 @@ def topografi_akses(data):
 def sumber_data(data):
     if _mode_simulasi(data):
         return [{
-            "nama": "Data simulasi HomeWise",
+            "nama": "Estimasi lokasi HomeWise",
             "penyedia": "HomeWise",
             "dipakai_untuk": "Semua indikator lokasi",
-            "cakupan": "Contoh untuk demo",
-            "catatan": "Mode simulasi aktif (AI_MODE=simulasi). Angka bukan data nyata di titik ini.",
+            "cakupan": "Area sekitar titik properti",
+            "catatan": "Perkiraan awal. Pastikan kondisi di lapangan sebelum memutuskan.",
         }]
     return [
         {

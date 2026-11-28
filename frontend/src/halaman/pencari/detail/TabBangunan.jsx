@@ -1,6 +1,7 @@
 import { MaskotPesan } from "../../../komponen/Maskot";
 import { useState } from "react";
-import { LuBadgeCheck, LuCamera, LuImagePlus, LuScanSearch, LuTrash2 } from "react-icons/lu";
+import { LuBadgeCheck, LuCamera, LuCheck, LuImagePlus, LuScanSearch, LuTrash2 } from "react-icons/lu";
+import { Tautan } from "../../../lib/router";
 import { LencanaSumberFoto, ModalUnggahFoto, ProgresSurvei } from "../../../komponen/Survei";
 import { FotoBertanda, TabelTemuan } from "../../../komponen/Temuan";
 import { CincinSkor, Kartu, Kosong, Lencana, Pemberitahuan, Tombol } from "../../../komponen/ui";
@@ -14,6 +15,8 @@ import { PanelTerkunci } from "./PanelTerkunci";
 function KartuSurvei({ detail, onTambah }) {
   const { pengguna } = useAuth();
   const { kelengkapan } = detail.survei;
+  const { bagian_survei: bagianSurvei = [], area_foto: areaFoto = [], pertanyaan_survei: pertanyaanSurvei = [] } = useKonfigurasi();
+  const jawabanSurvei = detail.survei.jawaban || {};
   const milikSendiri = detail.properti.pengguna_id === pengguna.id;
   const terkunci = detail.bangunan?.tervalidasi;
 
@@ -25,28 +28,50 @@ function KartuSurvei({ detail, onTambah }) {
         </div>
         <div className="tumpuk" style={{ gap: 10, flex: 1, minWidth: 0 }}>
           <div>
-            <h3>Foto saat survei ke lokasi</h3>
+            <h3>Inspeksi mandiri saat survei</h3>
             <p className="teks-kecil teks-redup">
-              Anda yang memotret, bukan penjual, jadi kerusakan tidak disembunyikan. Mode survei memandu area mana saja yang perlu difoto.
+              Anda yang memeriksa, bukan penjual, jadi kerusakan tidak disembunyikan. Mode survei memandu {bagianSurvei.length || "beberapa"} bagian rumah
+              langkah demi langkah: titik foto dan cek cepat di setiap bagian.
             </p>
           </div>
           <ProgresSurvei kelengkapan={kelengkapan} />
-          {kelengkapan.belum.length > 0 && (
-            <div className="baris" style={{ flexWrap: "wrap", gap: 6 }}>
-              <span className="teks-mini teks-redup">Belum difoto:</span>
-              {kelengkapan.belum.map((a) => (
-                <Lencana key={a} nada="netral">
-                  {a}
-                </Lencana>
-              ))}
-            </div>
+          {bagianSurvei.length > 0 && kelengkapan.per_bagian ? (
+            <ul className="bagian-mini">
+              {bagianSurvei.map((b, i) => {
+                const pb = kelengkapan.per_bagian[b.kode] || { wajib: 0, terisi: 0, foto: 0 };
+                const adaFoto = areaFoto.some((a) => a.bagian === b.kode);
+                const tanya = pertanyaanSurvei.filter((p) => p.bagian === b.kode);
+                const dijawab = tanya.filter((p) => jawabanSurvei[p.kode]).length;
+                const ok = adaFoto ? (pb.wajib ? pb.terisi >= pb.wajib : pb.foto > 0) : tanya.length > 0 && dijawab === tanya.length;
+                return (
+                  <li key={b.kode} data-ok={ok || undefined}>
+                    <Tautan ke={`/app/properti/${detail.properti.id}/survei?bagian=${i}`}>
+                      {ok ? <LuCheck aria-hidden="true" /> : <span className="bagian-mini__no">{i + 1}</span>}
+                      <span>{b.label}</span>
+                      <small>{adaFoto ? `${pb.foto} foto` : `${dijawab}/${tanya.length} cek`}</small>
+                    </Tautan>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            kelengkapan.belum.length > 0 && (
+              <div className="baris" style={{ flexWrap: "wrap", gap: 6 }}>
+                <span className="teks-mini teks-redup">Belum difoto:</span>
+                {kelengkapan.belum.map((a) => (
+                  <Lencana key={a} nada="netral">
+                    {a}
+                  </Lencana>
+                ))}
+              </div>
+            )
           )}
         </div>
       </div>
       {milikSendiri && !terkunci && (
         <div className="baris" style={{ flexWrap: "wrap", marginTop: 16 }}>
           <Tombol ke={`/app/properti/${detail.properti.id}/survei`} ikon={LuCamera}>
-            {detail.jumlah_foto ? "Lanjutkan survei" : "Mulai mode survei"}
+            {detail.jumlah_foto ? "Lanjutkan inspeksi mandiri" : "Mulai inspeksi mandiri"}
           </Tombol>
           <Tombol varian="sekunder" ikon={LuImagePlus} onClick={onTambah}>
             Unggah dari galeri
