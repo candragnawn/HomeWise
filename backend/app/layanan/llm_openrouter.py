@@ -12,10 +12,11 @@ PROMPT_SISTEM = (
     "Anda adalah analis properti HomeWise. Tulis ringkasan analisis dalam 2 sampai 3 kalimat "
     "bahasa Indonesia baku (maksimal 65 kata), profesional, lugas, dan tanpa basa-basi. "
     "Gunakan hanya angka dan fakta dari JSON yang diberikan; dilarang mengarang angka, skor, "
-    "atau temuan baru. Dilarang memakai bahasa Inggris kecuali istilah baku yang memang ada di "
-    "data, dan pertahankan istilah properti Indonesia seperti SHM, SHGB, AJB, IMB/PBG, BPHTB, "
-    "atau PPAT bila relevan. Tanpa daftar poin atau markdown. Keluarkan JSON valid persis "
-    'berbentuk {"teks": "..."}.'
+    "atau temuan baru. Salin nominal Rupiah dan persentase persis seperti teks pada JSON; "
+    "dilarang menghitung atau mengonversi ulang nilainya. Dilarang memakai bahasa Inggris "
+    "kecuali istilah baku yang memang ada di data, dan pertahankan istilah properti Indonesia "
+    "seperti SHM, SHGB, AJB, IMB/PBG, BPHTB, atau PPAT bila relevan. Tanpa daftar poin atau "
+    'markdown. Keluarkan JSON valid persis berbentuk {"teks": "..."}.'
 )
 
 
@@ -60,20 +61,41 @@ def _ringkas_bangunan(konteks):
     }
 
 
+def _format_rupiah(nilai):
+    if nilai is None:
+        return None
+    angka = int(round(float(nilai)))
+    if abs(angka) >= 1_000_000_000:
+        teks = f"{angka / 1_000_000_000:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+        return f"Rp{teks} miliar"
+    if abs(angka) >= 1_000_000:
+        teks = f"{angka / 1_000_000:.1f}"
+        if teks.endswith(".0"):
+            teks = teks[:-2]
+        return f"Rp{teks.replace('.', ',')} juta"
+    return "Rp" + f"{angka:,}".replace(",", ".")
+
+
+def _format_persen(nilai):
+    if nilai is None:
+        return None
+    return f"{float(nilai):.1f}".replace(".", ",") + "%"
+
+
 def _ringkas_investasi(konteks):
     inv = konteks["investasi"]
     tujuan_kode = konteks.get("tujuan")
     label_tujuan = TUJUAN.get(tujuan_kode, {}).get("label", tujuan_kode) if tujuan_kode else None
     return {
         "tujuan": label_tujuan,
-        "harga_penawaran": inv.get("harga_penawaran"),
-        "renovasi": inv.get("renovasi"),
-        "biaya_transaksi": inv.get("biaya_transaksi"),
-        "total": inv.get("total"),
-        "total_minimum": inv.get("total_minimum"),
-        "rasio_renovasi_persen": inv.get("rasio_renovasi_persen"),
-        "harga_per_m2": inv.get("harga_per_m2"),
-        "total_per_m2": inv.get("total_per_m2"),
+        "harga_penawaran": _format_rupiah(inv.get("harga_penawaran")),
+        "renovasi": _format_rupiah(inv.get("renovasi")),
+        "biaya_transaksi": _format_rupiah(inv.get("biaya_transaksi")),
+        "total": _format_rupiah(inv.get("total")),
+        "total_minimum": _format_rupiah(inv.get("total_minimum")),
+        "rasio_renovasi": _format_persen(inv.get("rasio_renovasi_persen")),
+        "harga_per_m2": _format_rupiah(inv.get("harga_per_m2")),
+        "total_per_m2": _format_rupiah(inv.get("total_per_m2")),
     }
 
 
@@ -87,7 +109,7 @@ def _ringkas_konteks(jenis, konteks):
 
 
 def _kunci_cache(jenis, model, payload):
-    mentah = json.dumps({"v": 1, "jenis": jenis, "model": model, "payload": payload}, sort_keys=True, ensure_ascii=False)
+    mentah = json.dumps({"v": 2, "jenis": jenis, "model": model, "payload": payload}, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(mentah.encode("utf-8")).hexdigest()
 
 
